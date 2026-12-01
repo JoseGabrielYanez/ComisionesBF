@@ -335,13 +335,13 @@ function calcularValorAgp(ws, fila) {
 }
 
 function calcularMargenContable(ws, fila) {
-  const columnas = [11, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+  const columnas = [11, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23];
   const valores = columnas.map((col) => numeroCelda(ws, fila - 1, col) ?? 0);
 
   return (
     valores[0] - valores[1] + valores[2] - valores[3] - valores[4] -
-    valores[5] - valores[6] - valores[7] - valores[8] + valores[9] +
-    valores[10] + valores[11]
+    valores[5] - valores[6] - valores[7] - valores[8] - valores[9] +
+    valores[10] + valores[11] + valores[12]
   );
 }
 
@@ -354,18 +354,18 @@ function calcularTotalesNumericos(ws, filaInicio, filaFin, columnas = []) {
     for (let fila = filaInicio; fila <= filaFin; fila += 1) {
       let valor = numeroCelda(ws, fila - 1, col);
 
-      // S = Agp (columna 19 / índice 18)
-      if (col === 18) {
+      // T = Agp (índice 19)
+      if (col === 19) {
         valor = calcularValorAgp(ws, fila);
       }
 
-      // X = Margen Contable (columna 24 / índice 23)
-      if (col === 23) {
+      // Y = Margen Contable (índice 24)
+      if (col === 24) {
         valor = calcularMargenContable(ws, fila);
       }
 
-      // Y replica X (columna 25 / índice 24)
-      if (col === 24) {
+      // Z replica Y (índice 25)
+      if (col === 25) {
         valor = calcularMargenContable(ws, fila);
       }
 
@@ -442,21 +442,22 @@ export function transformarHojaSegunScript(ws) {
   //
   // O:O delete left
   eliminarColumnas(ws, 14, 1);
-  // Reserva Y para Margen Vehículo; conserva Autos en Pago en Z.
+  // Reserva Y para Margen Vehículo; conserva Autos en Pago antes de agregar Patente.
   insertarColumnas(ws, 24, 1);
+  // Inserta Combustible después de Patente, conservando sus valores originales.
+  insertarColumnas(ws, 17, 1);
   //
 
   // 4. Encabezados.
   establecerValor(ws, 'A1', 'No');
   establecerValor(ws, 'K1', 'Costos');
-  establecerValor(ws, 'Q1', 'Combustible');
-  // Tras insertar A/K y eliminar M:N/O, Intereses queda en R.
-  // Solo se corrige el encabezado; no se cambia ningún valor de R2:R(fin).
-  establecerValor(ws, 'R1', 'Intereses');
-  establecerValor(ws, 'T1', 'ADM');
-  establecerValor(ws, 'U1', 'Costo Kms');
-  establecerValor(ws, 'V1', 'Bono Veh');
-  establecerValor(ws, 'W1', 'Bono Santander');
+  establecerValor(ws, 'Q1', 'Patente');
+  establecerValor(ws, 'R1', 'Combustible');
+  establecerValor(ws, 'S1', 'Intereses');
+  establecerValor(ws, 'U1', 'ADM');
+  establecerValor(ws, 'V1', 'Costo Kms');
+  establecerValor(ws, 'W1', 'Bono Veh');
+  establecerValor(ws, 'X1', 'Bono Santander');
 
   // Quita el relleno del encabezado, equivalente a clear() del fill.
   const encabezado = obtenerLimitesHoja(ws);
@@ -476,9 +477,9 @@ export function transformarHojaSegunScript(ws) {
       establecerValor(ws, `A${fila}`, fila - 1);
     }
 
-    establecerValor(ws, 'Q2', 10000);
+    establecerValor(ws, 'R2', 10000);
     for (let fila = 3; fila <= fin; fila += 1) {
-      establecerValor(ws, `Q${fila}`, 10000);
+      establecerValor(ws, `R${fila}`, 10000);
     }
 
     establecerValor(ws, 'P2', 27000);
@@ -488,62 +489,62 @@ export function transformarHojaSegunScript(ws) {
   }
 
   // 6. Fórmulas por fila.
-  establecerValor(ws, 'S1', 'Agp');
+  establecerValor(ws, 'T1', 'Agp');
 
   if (fin >= 2) {
-    establecerFormula(ws, 'S2', '=IF(N2>17000,17822,11100)', calcularValorAgp(ws, 2));
+    establecerFormula(ws, 'T2', '=IF(N2>17000,17822,11100)', calcularValorAgp(ws, 2));
 
     for (let fila = 3; fila <= fin; fila += 1) {
       establecerFormula(
         ws,
-        `S${fila}`,
+        `T${fila}`,
         `=IF(N${fila}>17000,17822,11100)`,
         calcularValorAgp(ws, fila),
       );
     }
 
-    establecerValor(ws, 'X1', 'Margen Contable');
-    establecerValor(ws, 'Y1', 'Margen Vehículo');
+    establecerValor(ws, 'Y1', 'Margen Contable');
+    establecerValor(ws, 'Z1', 'Margen Vehículo');
     establecerFormula(
       ws,
-      'X2',
-      '=L2-K2+N2-O2-P2-Q2-R2-S2-T2+U2+V2+W2',
+      'Y2',
+      '=L2-K2+N2-O2-P2-Q2-R2-S2-T2-U2+V2+W2+X2',
       calcularMargenContable(ws, 2),
     );
 
     for (let fila = 3; fila <= fin; fila += 1) {
       establecerFormula(
         ws,
-        `X${fila}`,
-        `=L${fila}-K${fila}+N${fila}-O${fila}-P${fila}-Q${fila}-R${fila}-S${fila}-T${fila}+U${fila}+V${fila}+W${fila}`,
+        `Y${fila}`,
+        `=L${fila}-K${fila}+N${fila}-O${fila}-P${fila}-Q${fila}-R${fila}-S${fila}-T${fila}-U${fila}+V${fila}+W${fila}+X${fila}`,
         calcularMargenContable(ws, fila),
       );
     }
 
-    // Y2 = +X2 y autofill.
-    establecerFormula(ws, 'Y2', '=X2', calcularMargenContable(ws, 2));
+    // Z2 = +Y2 y autofill.
+    establecerFormula(ws, 'Z2', '=Y2', calcularMargenContable(ws, 2));
 
     for (let fila = 3; fila <= fin; fila += 1) {
-      establecerFormula(ws, `Y${fila}`, `=X${fila}`, calcularMargenContable(ws, fila));
+      establecerFormula(ws, `Z${fila}`, `=Y${fila}`, calcularMargenContable(ws, fila));
     }
   }
 
   // 7. Cruce con NV.
   insertarColumnas(ws, 27, 1);
-  establecerValor(ws, 'AA1', 'Chasis');
-  establecerValor(ws, 'AB1', 'Local');
-  establecerValor(ws, 'Z1', 'Autos en Pago');
-  establecerValor(ws, 'AC1', 'Acc');
-  establecerValor(ws, 'AD1', 'Dif');
+  establecerValor(ws, 'AB1', 'Chasis');
+  establecerValor(ws, 'AC1', 'Local');
+  establecerValor(ws, 'AA1', 'Autos en Pago');
+  establecerValor(ws, 'AD1', 'Acc');
+  establecerValor(ws, 'AE1', 'Dif');
 
   // El cruce de Chasis se realiza después, cuando la hoja de consulta ya
   // está incorporada al libro. Aquí solo se prepara el encabezado.
 
-  // 8. Totales: el script coloca SUM en J(fin+2) y rellena hasta Y.
+  // 8. Totales: extiende las sumas de J hasta Z para cubrir las columnas nuevas.
   const filaTotal = fin + 2;
-  const columnasTotales = Array.from({ length: 16 }, (_, indice) => indice + 9);
+  const columnasTotales = Array.from({ length: 17 }, (_, indice) => indice + 9);
   const totales = calcularTotalesNumericos(ws, 2, fin, columnasTotales);
-  for (let col = 9; col <= 24; col += 1) {
+  for (let col = 9; col <= 25; col += 1) {
     const letra = XLSX.utils.encode_col(col);
     establecerFormula(
       ws,
@@ -602,7 +603,7 @@ export function transformarHojaSegunScript(ws) {
     }
   }
 
-  // Z conserva Autos en Pago después de reservar Y para Margen Vehículo.
+  // AA conserva Autos en Pago después de insertar Patente y Combustible.
   normalizarRef(ws);
 }
 
@@ -636,7 +637,7 @@ export function encontrarHojaConsultaNotaVenta(libro) {
 }
 
 /**
- * Agrega/actualiza el cruce de Chasis en la columna AA.
+ * Agrega/actualiza el cruce de Chasis en la columna AB.
  *
  * H de cada fila del reporte -> E de la hoja de consulta -> M de la consulta.
  * Busca H en la columna E de la hoja de consulta y devuelve la columna M,
@@ -662,7 +663,7 @@ export function aplicarCruceChasis(libro, nombreHojaConsulta) {
     const limites = obtenerLimitesHoja(ws);
     if (limites.maxR < 1) return;
 
-    establecerValor(ws, 'AA1', 'Chasis');
+    establecerValor(ws, 'AB1', 'Chasis');
 
     const finDatos = obtenerFinDatos(ws);
 
@@ -671,7 +672,7 @@ export function aplicarCruceChasis(libro, nombreHojaConsulta) {
       const chasis = chasisPorStock.get(stock) ?? 'No Encontrado';
       establecerFormula(
         ws,
-        `AA${fila}`,
+        `AB${fila}`,
         `=IFERROR(VLOOKUP(H${fila},'${nombreHojaFormula}'!$E:$M,9,FALSE),"No Encontrado")`,
         chasis,
       );
@@ -680,7 +681,7 @@ export function aplicarCruceChasis(libro, nombreHojaConsulta) {
     const rangoActualizado = obtenerLimitesHoja(ws);
     ws['!ref'] = XLSX.utils.encode_range({
       s: { r: 0, c: 0 },
-      e: { r: Math.max(rangoActualizado.maxR, finDatos - 1), c: Math.max(rangoActualizado.maxC, 26) },
+      e: { r: Math.max(rangoActualizado.maxR, finDatos - 1), c: Math.max(rangoActualizado.maxC, 27) },
     });
   });
 }
@@ -700,14 +701,14 @@ export function aplicarCruceLocal(libro, nombreHojaConsulta) {
     const ws = libro.Sheets[nombreHoja];
     if (!ws || !ws['!ref']) return;
 
-    establecerValor(ws, 'AB1', 'Local');
+    establecerValor(ws, 'AC1', 'Local');
     const finDatos = obtenerFinDatos(ws);
     for (let fila = 2; fila <= finDatos; fila += 1) {
       const stock = normalizarTextoBusqueda(getCell(ws, fila - 1, 7)?.v);
       const local = localPorStock.get(stock) ?? '';
       establecerFormula(
         ws,
-        `AB${fila}`,
+        `AC${fila}`,
         `=IFERROR(VLOOKUP(H${fila},'${nombreHojaFormula}'!$E:$AJ,32,FALSE),"")`,
         local,
       );
@@ -716,18 +717,18 @@ export function aplicarCruceLocal(libro, nombreHojaConsulta) {
     const limites = obtenerLimitesHoja(ws);
     ws['!ref'] = XLSX.utils.encode_range({
       s: { r: 0, c: 0 },
-      e: { r: limites.maxR, c: Math.max(limites.maxC, 27) },
+      e: { r: limites.maxR, c: Math.max(limites.maxC, 28) },
     });
   });
 }
 
 /**
- * Carga el valor ADM indicado por el usuario en la columna T (ADM) de cada
+ * Carga el valor ADM indicado por el usuario en la columna U (ADM) de cada
  * hoja principal del libro. La hoja "notas de venta" y cualquier hoja que
  * no tenga estructura de reporte quedan fuera.
  *
  * El valor se escribe en todas las filas de datos, no en la fila TOTAL.
- * La fila TOTAL ya contiene =SUM(T2:Tn), por lo que Excel recalculará el
+ * La fila TOTAL ya contiene =SUM(U2:Un), por lo que Excel recalculará el
  * total automáticamente al abrir el archivo.
  */
 
@@ -757,8 +758,8 @@ export function aplicarFletePorSucursal(libro, nombreHojaConsulta) {
     const ws = libro.Sheets[nombreHoja];
     if (!ws || !ws['!ref']) return;
 
-    const encabezadoT = String(getCell(ws, 0, 19)?.v ?? '').trim().toUpperCase();
-    if (encabezadoT !== 'ADM') return;
+    const encabezadoU = String(getCell(ws, 0, 20)?.v ?? '').trim().toUpperCase();
+    if (encabezadoU !== 'ADM') return;
 
     const limites = obtenerLimitesHoja(ws);
     if (limites.maxR < 1) return;
@@ -779,8 +780,8 @@ export function aplicarFletePorSucursal(libro, nombreHojaConsulta) {
         .join(',');
       const formula = `=IF(OR(${condiciones}),85000,27000)`;
 
-      // P = Flete. La sucursal se consulta directamente para no ocupar AB,
-      // que pertenece a las columnas Acc/Dif del formato de salida.
+      // P = Flete. La sucursal se consulta directamente para no ocupar AD/AE,
+      // que pertenecen a las columnas Acc/Dif del formato de salida.
       establecerFormula(ws, `P${fila}`, formula, fleteCalculado);
 
       const celda = getCell(ws, fila - 1, 15);
@@ -874,15 +875,15 @@ export function aplicarValorAdmEnHojas(libro, valorAdm) {
     const limites = obtenerLimitesHoja(ws);
     if (limites.maxR < 1) return;
 
-    // Solo hojas transformadas: ADM debe estar en T1.
-    const encabezadoT = String(getCell(ws, 0, 19)?.v ?? '').trim().toUpperCase();
-    if (encabezadoT !== 'ADM') return;
+    // Solo hojas transformadas: ADM debe estar en U1.
+    const encabezadoU = String(getCell(ws, 0, 20)?.v ?? '').trim().toUpperCase();
+    if (encabezadoU !== 'ADM') return;
 
     let finDatos = obtenerFinDatos(ws);
 
     for (let fila = 2; fila <= finDatos; fila += 1) {
-      establecerValor(ws, `T${fila}`, valor);
-      const celda = getCell(ws, fila - 1, 19);
+      establecerValor(ws, `U${fila}`, valor);
+      const celda = getCell(ws, fila - 1, 20);
       if (celda) {
         celda.z = '#,##0';
       }
@@ -892,8 +893,8 @@ export function aplicarValorAdmEnHojas(libro, valorAdm) {
     if (getCell(ws, limites.maxR, 9)?.f && /^SUM\(/i.test(getCell(ws, limites.maxR, 9).f)) {
       establecerFormula(
         ws,
-        `T${finDatos + 2}`,
-        `=SUM(T2:T${finDatos})`,
+        `U${finDatos + 2}`,
+        `=SUM(U2:U${finDatos})`,
         valor * (finDatos - 1),
       );
     }

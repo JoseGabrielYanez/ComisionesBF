@@ -68,17 +68,17 @@ al Office Script indicado para este conversor:
 
 - elimina filas con la primera columna vacía;
 - inserta/elimina las columnas en la misma secuencia del script (la inserción opcional de Q permanece desactivada);
-- crea `No`, `Costos`, `Combustible`, `ADM` y `Agp` en las posiciones del Office Script;
-- conserva `Intereses` en R, la posición que resulta de aplicar al archivo base las inserciones y eliminaciones del Office Script;
-- reserva Y para `Margen Vehículo` y conserva el campo original `Autos en Pago` en Z;
+- crea `No`, `Costos`, `Combustible`, `ADM` y `Agp` en las posiciones de la plantilla;
+- conserva `Patente` en Q, `Combustible` en R e `Intereses` en S, con los datos originales de patente intactos;
+- reserva Z para `Margen Vehículo` y conserva el campo original `Autos en Pago` en AA;
 - organiza bonos y márgenes en las columnas de la plantilla, y conserva `Autos en Pago`, `Acc` y `Dif`;
 - rellena `No`, `Combustible` y el costo fijo;
-- genera las fórmulas de `Agp`, `Margen Contable` y `Y`;
-- agrega `Chasis` en `AA` y `Local` en `AB`, después de `Autos en Pago` en `Z`;
+- genera las fórmulas de `Agp`, `Margen Contable` y `Margen Vehículo` en `Y` y `Z`;
+- agrega `Chasis` en `AB` y `Local` en `AC`, después de `Autos en Pago` en `AA`;
 - completa `Local` con el stock de `H` buscado en `E:AJ` y devuelve la columna `AJ`;
 - cuando se adjunta la consulta de nota de venta, busca `H` en `E:M` mediante `BUSCARV` y devuelve la columna `M`;
 - renombra cada hoja principal con la sucursal obtenida al buscar su primer stock en `E` y devolver `AJ` (columna 36) desde la consulta; elimina la palabra `Ventas` del nombre;
-- coloca las fórmulas de totales en `J(fin+2):Y(fin+2)`;
+- coloca las fórmulas de totales en `J(fin+2):Z(fin+2)`;
 - limpia una coma final en valores monetarios cuando viene desde el archivo de origen;
 - convierte valores numéricos de texto con coma final y aplica `#,##0`; Excel los muestra con punto de miles en configuración regional chilena.
 - guarda también resultados calculados en las fórmulas para que se vean en Render y en visores que no recalculan el libro al abrirlo.
