@@ -457,7 +457,7 @@ export function transformarHojaSegunScript(ws) {
   establecerValor(ws, 'U1', 'ADM');
   establecerValor(ws, 'V1', 'Costo Kms');
   establecerValor(ws, 'W1', 'Bono Veh');
-  establecerValor(ws, 'X1', 'Bono Santander');
+  establecerValor(ws, 'X1', 'Bono Financiamiento');
 
   // Quita el relleno del encabezado, equivalente a clear() del fill.
   const encabezado = obtenerLimitesHoja(ws);
